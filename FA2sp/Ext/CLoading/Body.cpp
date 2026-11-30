@@ -1,4 +1,5 @@
 #include "Body.h"
+#include "../../Miscs/ResourceProvider.h"
 
 #include <CFinalSunApp.h>
 #include <CMixFile.h>
@@ -73,6 +74,7 @@ bool CLoadingExt::FindInExtraDirectories(const char* filename, FString* outPath)
 
 bool CLoadingExt::InitMixFilesFix()
 {
+	ResourceProvider::Reset();
 	HasMdFile = true;
 	CLoadingExt::Ra2dotMixes.clear();
 	CLoadingExt::NotFoundFiles.clear();

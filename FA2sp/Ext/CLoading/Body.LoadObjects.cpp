@@ -1,4 +1,5 @@
 #include "Body.h"
+#include "../../Miscs/ResourceProvider.h"
 
 #include <CINI.h>
 #include <CMixFile.h>
@@ -3975,6 +3976,9 @@ int CLoadingExt::HasFileMix(FString filename, int nMix)
 	if (!fin.is_open())
 	{
 		filepath = CFinalSunApp::FilePath();
+		std::vector<unsigned char> ignored;
+		const auto provided=ResourceProvider::Lookup(filename.c_str(),false,ignored);
+		if(provided!=ResourceProvider::Result::Missing)return provided==ResourceProvider::Result::Found?-1:-2;
 		filepath += filename;
 		fin.open(filepath, std::ios::in | std::ios::binary);
 	}
@@ -5540,6 +5544,14 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		if (loadedData.empty())
 		{
 			filepath = CFinalSunApp::FilePath();
+			const auto provided=ResourceProvider::Lookup(filename,true,loadedData);
+			if(provided==ResourceProvider::Result::Invalid)return nullptr;
+			if(provided==ResourceProvider::Result::Found){
+				auto* buffer=GameCreateArray<unsigned char>(loadedData.size());
+				if(!loadedData.empty())memcpy(buffer,loadedData.data(),loadedData.size());
+				if(pDwSize)*pDwSize=static_cast<DWORD>(loadedData.size());
+				return buffer;
+			}
 			filepath += filename;
 			loadedData = readFile(filepath.c_str());
 		}
@@ -5660,6 +5672,9 @@ bool CLoadingExt::HasFileExt(ppmfc::CString filename, int nMix)
 	if (!fin.is_open())
 	{
 		filepath = CFinalSunApp::FilePath();
+		std::vector<unsigned char> ignored;
+		const auto provided=ResourceProvider::Lookup(filename.GetString(),false,ignored);
+		if(provided!=ResourceProvider::Result::Missing)return provided==ResourceProvider::Result::Found;
 		filepath += filename;
 		fin.open(filepath, std::ios::in | std::ios::binary);
 	}

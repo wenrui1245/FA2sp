@@ -56,3 +56,7 @@ Supplementary/*.txt
 Supplementary/UnitTest.xml
 dist/
 bin_output/
+.private/
+Supplementary/Kaleidoscope.Resource.Service.exe
+Supplementary/Kaleidoscope.Resource.Reader.dll
+Supplementary/miniz-LICENSE.txt

@@ -353,7 +353,7 @@ static json ProcessRequest(json& request)
                     {"map_path", {
                         {"type", "string"},
                         {"description", "Full path to the map file (use forward slashes, e.g. "
-                                        "C:/maps/mymap.map). The spec file is stored next to it as mymap.spec.md."}
+                                        "<map-directory>/mymap.map). The spec file is stored next to it as mymap.spec.md."}
                     }},
                     {"title", {{"type", "string"}, {"description", "init: map title (optional, defaults to file name)."}}},
                     {"text", {{"type", "string"}, {"description", "update_story: the new story text."}}},
@@ -397,7 +397,7 @@ static json ProcessRequest(json& request)
                     {"map_path", {
                         {"type", "string"},
                         {"description", "Full path to the map file (use forward slashes, e.g. "
-                                        "C:/maps/old.map)."}
+                                        "<map-directory>/old.map)."}
                     }},
                     {"trigger_id", {{"type", "string"},
                         {"description", "analyze: the [Triggers] section id to decode."}}},

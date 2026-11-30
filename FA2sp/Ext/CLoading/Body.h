@@ -517,6 +517,7 @@ struct FindFileHelper {
 
 class MixLoader {
 public:
+	const std::vector<MixFile>& ResourceArchives() const { return mixFiles; }
 	static MixLoader& Instance();
 	static MixLoader& MMXHolder();
 
