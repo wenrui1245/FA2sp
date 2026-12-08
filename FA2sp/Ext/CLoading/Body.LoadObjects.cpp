@@ -5514,6 +5514,7 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 	};
 
 	std::vector<unsigned char> loadedData;
+	bool providerSelected = false;
 
 	if (fa2path)
 	{
@@ -5546,18 +5547,16 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 			filepath = CFinalSunApp::FilePath();
 			const auto provided=ResourceProvider::Lookup(filename,true,loadedData);
 			if(provided==ResourceProvider::Result::Invalid)return nullptr;
-			if(provided==ResourceProvider::Result::Found){
-				auto* buffer=GameCreateArray<unsigned char>(loadedData.size());
-				if(!loadedData.empty())memcpy(buffer,loadedData.data(),loadedData.size());
-				if(pDwSize)*pDwSize=static_cast<DWORD>(loadedData.size());
-				return buffer;
+			providerSelected = provided == ResourceProvider::Result::Found;
+			if (!providerSelected)
+			{
+				filepath += filename;
+				loadedData = readFile(filepath.c_str());
 			}
-			filepath += filename;
-			loadedData = readFile(filepath.c_str());
 		}
 	}
 
-	if (loadedData.empty())
+	if (loadedData.empty() && !providerSelected)
 	{
 		size_t size = 0;
 		auto data = ResourcePackManager::instance().getFileData(basename, &size);
@@ -5567,7 +5566,7 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		}
 	}
 
-	if (loadedData.empty() && ExtConfigs::ExtMixLoader)
+	if (loadedData.empty() && !providerSelected && ExtConfigs::ExtMixLoader)
 	{
 		auto& manager = MixLoader::Instance();
 		size_t sizeM = 0;
@@ -5578,7 +5577,7 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		}
 	}
 
-	if (loadedData.empty())
+	if (loadedData.empty() && !providerSelected)
 	{
 		if (auto nMix = CLoadingExt::GetExtension()->SearchFileExt(basename, false))
 		{
@@ -5594,7 +5593,7 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		}
 	}
 
-	if (loadedData.empty())
+	if (loadedData.empty() && !providerSelected)
 	{
 		filepath = CFinalSunApp::ExePath();
 		filepath += "Resources\\LowPriority\\";
@@ -5602,7 +5601,7 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		loadedData = readFile(filepath.c_str());
 	}
 
-	if (loadedData.empty())
+	if (loadedData.empty() && !providerSelected)
 	{
 #ifndef NDEBUG
 		Logger::Raw("Failed.\n");
@@ -5610,7 +5609,11 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 		return nullptr;
 	}
 
-	if (useCache)
+	// The service can return large .bag files. Cache only small package assets
+	// and bound their contribution to the 32-bit editor's existing file cache.
+	const bool cacheProviderAsset = providerSelected && !loadedData.empty() &&
+		loadedData.size() <= 256 * 1024 && g_cache[0].size() < 256;
+	if (useCache && (!providerSelected || cacheProviderAsset))
 	{
 		g_cache[fa2path][basename] = loadedData;
 		g_cacheTime[fa2path][basename] = nowMs;
@@ -5634,7 +5637,8 @@ void* CLoadingExt::ReadWholeFile(const char* filename, DWORD* pDwSize, bool fa2p
 	}
 
 	auto pBuffer = GameCreateArray<unsigned char>(loadedData.size());
-	memcpy(pBuffer, loadedData.data(), loadedData.size());
+	if (!loadedData.empty())
+		memcpy(pBuffer, loadedData.data(), loadedData.size());
 	if (pDwSize)
 		*pDwSize = (DWORD)loadedData.size();
 #ifndef NDEBUG

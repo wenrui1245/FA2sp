@@ -75,6 +75,8 @@ bool CLoadingExt::FindInExtraDirectories(const char* filename, FString* outPath)
 bool CLoadingExt::InitMixFilesFix()
 {
 	ResourceProvider::Reset();
+	g_cache[0].clear();
+	g_cacheTime[0].clear();
 	HasMdFile = true;
 	CLoadingExt::Ra2dotMixes.clear();
 	CLoadingExt::NotFoundFiles.clear();

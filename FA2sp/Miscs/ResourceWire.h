@@ -11,5 +11,7 @@ struct Response {std::uint32_t Magic,Status,Flags;std::uint64_t Bytes;};
 struct Range {std::uint64_t Offset,Bytes;std::uint32_t ID;};
 #pragma pack(pop)
 constexpr std::uint32_t PreferRoot=1;
+// FinishMounts only: this snapshot has no readable packages.
+constexpr std::uint32_t NoMountedPackages=2;
 constexpr std::uint32_t MaximumControl=16*1024*1024;
 }
